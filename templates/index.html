@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI - Phishing Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .shield {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .examples {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .example-btn {
+            padding: 8px 15px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .example-btn:hover {
+            background: #e0e0e0;
+            border-color: #667eea;
+        }
+
+        .result {
+            display: none;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result.safe {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .result.danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .result-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result-url {
+            font-size: 1em;
+            opacity: 0.9;
+            word-break: break-all;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .detail-card {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="shield">🛡️</div>
+            <h1>PhishGuard AI</h1>
+            <p>Advanced Phishing Detection powered by AI</p>
+        </div>
+
+        <div class="card">
+            <div class="input-section">
+                <h2 style="margin-bottom: 20px;">Check URL</h2>
+                <div class="input-group">
+                    <input type="text" id="urlInput" placeholder="Enter URL to check (e.g., https://example.com)" />
+                    <button class="btn btn-primary" id="checkBtn" onclick="checkURL()">
+                        Analyze
+                    </button>
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">Try these examples:</p>
+                    <div class="examples">
+                        <button class="example-btn" onclick="setURL('https://www.google.com')">Google</button>
+                        <button class="example-btn" onclick="setURL('https://www.phishtank.com')">PhishTank</button>
+                        <button class="example-btn" onclick="setURL('http://paypal-verify.tk/login')">Suspicious #1</button>
+                        <button class="example-btn" onclick="setURL('https://www.github.com')">GitHub</button>
+                        <button class="example-btn" onclick="setURL('http://www.micros0ft-update.com')">Suspicious #2</button>
+                        <button class="example-btn" onclick="setURL('https://www.amazon.com')">Amazon</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="resultContainer"></div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">Model Performance</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Accuracy</div>
+                    <div class="stat-value">99.33%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Model Size</div>
+                    <div class="stat-value">66M</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Inference Time</div>
+                    <div class="stat-value">&lt;100ms</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Training URLs</div>
+                    <div class="stat-value">60K</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>PhishGuard © 2026 | Powered by DistilBERT Transformer</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Final Year CSE Project</p>
+        </div>
+    </div>
+
+    <script>
+        function setURL(url) {
+            document.getElementById('urlInput').value = url;
+        }
+
+        async function checkURL() {
+            const urlInput = document.getElementById('urlInput');
+            const checkBtn = document.getElementById('checkBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                alert('Please enter a URL');
+                return;
+            }
+
+            // Show loading
+            checkBtn.disabled = true;
+            checkBtn.innerHTML = '<span class="loading"></span>';
+            resultContainer.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                displayResult(data);
+            } catch (error) {
+                resultContainer.innerHTML = `
+                    <div class="result danger" style="display: block;">
+                        <div class="result-icon">❌</div>
+                        <div class="result-title">Error</div>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.innerHTML = 'Analyze';
+            }
+        }
+
+        function displayResult(data) {
+            const resultContainer = document.getElementById('resultContainer');
+            const isPhishing = data.is_phishing;
+            const confidence = (data.confidence * 100).toFixed(1);
+            const phishingProb = (data.phishing_probability * 100).toFixed(1);
+            const legitProb = (data.legitimate_probability * 100).toFixed(1);
+            const method = data.method || 'hybrid_voting';
+
+            const resultClass = isPhishing ? 'danger' : 'safe';
+            const icon = isPhishing ? '⚠️' : '✅';
+            const title = isPhishing ? 'PHISHING DETECTED' : 'SAFE URL';
+            
+            let message = isPhishing 
+                ? 'This URL appears to be a phishing attempt. Do not enter sensitive information!'
+                : 'This URL appears to be legitimate and safe to visit.';
+            
+            // Add whitelist badge if applicable
+            let methodBadge = '';
+            if (method === 'whitelist') {
+                methodBadge = '<div style="display: inline-block; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.9em; margin: 10px 0;">🛡️ Trusted Domain (Whitelisted)</div>';
+                message = 'This is a verified trusted domain on our whitelist.';
+            } else if (method === 'hybrid_voting') {
+                methodBadge = '<div style="display: inline-block; background: rgba(255,255,255,0.2); color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.9em; margin: 10px 0;">🤖 AI Hybrid Detection</div>';
+            }
+
+            resultContainer.innerHTML = `
+                <div class="result ${resultClass}" style="display: block;">
+                    <div class="result-icon">${icon}</div>
+                    <div class="result-title">${title}</div>
+                    <div class="result-url">${data.url}</div>
+                    ${methodBadge}
+                    <p style="font-size: 1.1em; margin-bottom: 20px;">${message}</p>
+                    
+                    <div class="result-details">
+                        <div class="detail-card">
+                            <div class="detail-label">Confidence</div>
+                            <div class="detail-value">${confidence}%</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Phishing Score</div>
+                            <div class="detail-value">${phishingProb}%</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Safety Score</div>
+                            <div class="detail-value">${legitProb}%</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid rgba(255,255,255,0.3);">
+                        <p style="font-size: 0.9em; margin-bottom: 15px; opacity: 0.9;">Was this prediction incorrect?</p>
+                        <div style="display: flex; gap: 10px; justify-content: center;">
+                            <button onclick="reportFeedback('${data.url}', 'false_positive')" 
+                                    style="padding: 10px 20px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9em; transition: transform 0.2s;"
+                                    onmouseover="this.style.transform='scale(1.05)'"
+                                    onmouseout="this.style.transform='scale(1)'">
+                                ${isPhishing ? '✓ Actually Safe' : 'Report as Error'}
+                            </button>
+                            <button onclick="reportFeedback('${data.url}', 'false_negative')"
+                                    style="padding: 10px 20px; background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9em; transition: transform 0.2s;"
+                                    onmouseover="this.style.transform='scale(1.05)'"
+                                    onmouseout="this.style.transform='scale(1)'">
+                                ${isPhishing ? 'Report as Error' : '⚠ Actually Phishing'}
+                            </button>
+                        </div>
+                        <p id="feedbackMessage" style="margin-top: 10px; font-size: 0.85em; opacity: 0.0; transition: opacity 0.3s;"></p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function reportFeedback(url, type) {
+            fetch('/api/feedback', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({url: url, type: type})
+            })
+            .then(response => response.json())
+            .then(data => {
+                const msg = document.getElementById('feedbackMessage');
+                msg.textContent = '✓ Thank you! Your feedback helps improve PhishGuard.';
+                if (data.actions && data.actions.length > 0) {
+                    if (data.actions.includes('auto_whitelisted:' + url.split('//')[1].split('/')[0].replace('www.', ''))) {
+                        msg.textContent += ' This domain has been auto-whitelisted!';
+                    }
+                }
+                msg.style.opacity = '1.0';
+                msg.style.color = '#4ade80';
+                setTimeout(() => { msg.style.opacity = '0.0'; }, 5000);
+            })
+            .catch(error => {
+                const msg = document.getElementById('feedbackMessage');
+                msg.textContent = '✗ Error submitting feedback. Please try again.';
+                msg.style.opacity = '1.0';
+                msg.style.color = '#f87171';
+            });
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('urlInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkURL();
+            }
+        });
+    </script>
+</body>
+</html>

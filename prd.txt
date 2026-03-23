@@ -1,0 +1,1421 @@
+# Product Requirements Document (PRD)
+## Lightweight Phishing Detection with Transformer Interpretability
+
+---
+
+## 📋 Document Information
+
+| Field | Details |
+|-------|---------|
+| **Project Name** | PhishGuard AI - Intelligent Phishing Detection System |
+| **Version** | 1.0 |
+| **Date** | February 2026 |
+| **Team Size** | 2-3 members |
+| **Duration** | 3 months (12 weeks) |
+| **Target** | IEEE Conference Publication + Working Product |
+| **Document Owner** | CSE Final Year Project Team |
+
+---
+
+## 1. Executive Summary
+
+### 1.1 Project Overview
+PhishGuard AI is an intelligent phishing URL detection system that uses transformer-based deep learning (DistilBERT) to identify malicious websites with explainable predictions. Unlike traditional blacklist or rule-based systems, PhishGuard analyzes URL patterns at the character level and provides human-readable explanations for its decisions.
+
+### 1.2 Problem Statement
+- **Current Gap**: 3.4 billion phishing emails sent daily (Verizon 2024 Report)
+- **Existing Solutions Fail**: 
+  - Blacklists are reactive (new phishing sites appear every 30 seconds)
+  - Rule-based systems have high false positive rates (15-20%)
+  - ML solutions are black-boxes (users don't trust decisions)
+  - Heavy models require GPU (not deployable in browsers)
+
+### 1.3 Proposed Solution
+A lightweight, explainable AI system that:
+- ✅ Detects phishing URLs with 96%+ accuracy
+- ✅ Runs in real-time on CPU (50-80ms inference)
+- ✅ Explains predictions with visual heatmaps
+- ✅ Deploys as browser extension for real-world use
+- ✅ Handles adversarial obfuscation techniques
+
+### 1.4 Success Metrics
+| Metric | Target |
+|--------|--------|
+| **Detection Accuracy** | ≥ 96% |
+| **False Positive Rate** | < 3% |
+| **Inference Speed** | < 100ms per URL |
+| **Model Size** | < 100 MB |
+| **User Trust Score** | ≥ 80% (from user study) |
+| **IEEE Acceptance** | Submit to 2 conferences |
+
+---
+
+## 2. Project Objectives
+
+### 2.1 Primary Objectives
+1. **Research Contribution**: Publish novel approach in IEEE conference
+2. **Technical Achievement**: Build working phishing detection system
+3. **Academic Success**: Complete final year project with distinction
+4. **Practical Impact**: Deploy browser extension for real users
+
+### 2.2 Research Goals
+- Demonstrate character-level transformers outperform traditional URL feature engineering
+- Prove explainability increases user trust in AI security tools
+- Benchmark against commercial phishing detectors (Google Safe Browsing, VirusTotal)
+- Evaluate robustness against adversarial URL obfuscation
+
+### 2.3 Learning Outcomes (for team)
+- Deep learning with transformers (BERT, DistilBERT)
+- Explainable AI techniques (SHAP, attention visualization)
+- Browser extension development
+- Research paper writing and IEEE submission process
+- Dataset curation and preprocessing
+- Model deployment and optimization
+
+---
+
+## 3. Target Audience & Use Cases
+
+### 3.1 Primary Users
+1. **End Users (General Public)**
+   - Non-technical internet users vulnerable to phishing
+   - Need simple "safe/unsafe" guidance with understandable reasons
+
+2. **Security Analysts**
+   - Investigate suspicious URLs
+   - Need detailed explanations of detection reasoning
+
+3. **Researchers/Academics**
+   - Benchmark new phishing detection methods
+   - Need access to model, dataset, and code
+
+### 3.2 Use Cases
+
+#### Use Case 1: Real-Time Browser Protection
+```
+Actor: End User
+Scenario: User clicks suspicious email link
+Flow:
+1. Browser extension intercepts URL
+2. PhishGuard analyzes URL (80ms)
+3. Warning popup shows: "⚠️ 98% Phishing - paypa1 mimics PayPal"
+4. User decides: [Block] or [Proceed with Caution]
+Outcome: User protected from credential theft
+```
+
+#### Use Case 2: Security Analyst Investigation
+```
+Actor: Security Analyst
+Scenario: Investigating reported phishing campaign
+Flow:
+1. Analyst pastes 100 suspicious URLs into web interface
+2. Batch analysis runs (8 seconds total)
+3. Results show ranked list with explanations
+4. Analyst exports report with SHAP visualizations
+Outcome: Rapid triage of phishing campaign
+```
+
+#### Use Case 3: Research Benchmarking
+```
+Actor: Researcher
+Scenario: Comparing phishing detection methods
+Flow:
+1. Download PhishGuard model and test dataset
+2. Run evaluation script
+3. Compare with own method
+4. Cite PhishGuard paper in their work
+Outcome: Advances research in phishing detection
+```
+
+---
+
+## 4. Product Features & Requirements
+
+### 4.1 Core Features (Must-Have)
+
+#### Feature 1: URL Classification Engine
+**Description**: Binary classifier (Phishing vs Legitimate)
+
+**Requirements**:
+- **FR-1.1**: Accept URL string as input (max 512 characters)
+- **FR-1.2**: Return probability score (0-100% phishing likelihood)
+- **FR-1.3**: Process inference in < 100ms on CPU
+- **FR-1.4**: Achieve ≥ 96% accuracy on test set
+- **FR-1.5**: Handle edge cases (IP-based URLs, internationalized domains, URL-shortened links)
+
+**Acceptance Criteria**:
+- [ ] Tested on 10,000 unseen URLs
+- [ ] Accuracy ≥ 96%, Precision ≥ 95%, Recall ≥ 97%
+- [ ] Average inference time < 80ms (measured on i5 CPU)
+
+---
+
+#### Feature 2: Explainability Module
+**Description**: Show users WHY a URL is flagged
+
+**Requirements**:
+- **FR-2.1**: Generate SHAP values for each URL character/segment
+- **FR-2.2**: Highlight top 3-5 suspicious patterns
+- **FR-2.3**: Provide plain-English explanations ("paypa1 mimics PayPal")
+- **FR-2.4**: Visualize attention heatmap over URL
+
+**Acceptance Criteria**:
+- [ ] Explanations generated in < 200ms
+- [ ] User study: 80%+ understand why URL is flagged
+- [ ] Heatmap visually intuitive (red=suspicious, green=safe)
+
+**Example Output**:
+```
+URL: http://paypa1-verify.tk/login
+Prediction: 98% Phishing
+
+Top Suspicious Patterns:
+1. "paypa1" → Typosquatting attack on "paypal" (SHAP: +0.42)
+2. ".tk" → Free domain with high abuse rate (SHAP: +0.31)
+3. "verify" → Urgency language commonly used in phishing (SHAP: +0.18)
+```
+
+---
+
+#### Feature 3: Browser Extension
+**Description**: Chrome/Firefox extension for real-time protection
+
+**Requirements**:
+- **FR-3.1**: Intercept all clicked links before navigation
+- **FR-3.2**: Show non-intrusive badge icon (green=safe, red=danger)
+- **FR-3.3**: Display warning popup for phishing URLs
+- **FR-3.4**: Allow user override ("Visit Anyway" option)
+- **FR-3.5**: Whitelist trusted domains (e.g., google.com, bank websites)
+- **FR-3.6**: Work offline (local model, no internet required for detection)
+
+**Acceptance Criteria**:
+- [ ] Extension loads in < 2 seconds
+- [ ] No false positives on Alexa Top 100 websites
+- [ ] Warning appears before page loads
+- [ ] User can dismiss or override warnings
+
+---
+
+#### Feature 4: Web Dashboard
+**Description**: Standalone web app for batch URL checking
+
+**Requirements**:
+- **FR-4.1**: Upload CSV file with URLs (up to 1000 URLs)
+- **FR-4.2**: Display results in sortable table
+- **FR-4.3**: Export results as CSV/PDF report
+- **FR-4.4**: Provide API endpoint for programmatic access
+- **FR-4.5**: Show aggregate statistics (% phishing, common patterns)
+
+**Acceptance Criteria**:
+- [ ] Batch processing: 100 URLs in < 10 seconds
+- [ ] Responsive design (mobile-friendly)
+- [ ] API returns JSON with predictions + explanations
+
+---
+
+### 4.2 Secondary Features (Nice-to-Have)
+
+#### Feature 5: Adversarial Robustness Testing
+**Description**: Evaluate model against evasion techniques
+
+**Requirements**:
+- **FR-5.1**: Test homograph attacks (аmazon.com with Cyrillic 'а')
+- **FR-5.2**: Test URL shortener expansion (bit.ly → actual URL)
+- **FR-5.3**: Test subdomain tricks (paypal.com.evil.tk)
+- **FR-5.4**: Generate adversarial examples and measure drop in accuracy
+
+**Acceptance Criteria**:
+- [ ] Accuracy drop < 5% on adversarial test set
+- [ ] Document evasion techniques in research paper
+
+---
+
+#### Feature 6: Continuous Learning Pipeline
+**Description**: Update model with newly discovered phishing URLs
+
+**Requirements**:
+- **FR-6.1**: Scrape PhishTank daily for new samples
+- **FR-6.2**: Retrain model weekly with new data
+- **FR-6.3**: A/B test new model vs current model
+- **FR-6.4**: Auto-deploy if new model improves by ≥ 1%
+
+**Acceptance Criteria**:
+- [ ] Automated pipeline runs without manual intervention
+- [ ] Model version control (track performance over time)
+
+---
+
+### 4.3 Non-Functional Requirements
+
+#### NFR-1: Performance
+- **NFR-1.1**: Inference latency < 100ms (p99)
+- **NFR-1.2**: Model loading time < 3 seconds
+- **NFR-1.3**: Memory usage < 500 MB
+- **NFR-1.4**: CPU-only deployment (no GPU required)
+
+#### NFR-2: Scalability
+- **NFR-2.1**: Handle 1000 requests/second on single instance
+- **NFR-2.2**: Horizontally scalable (deploy multiple instances)
+
+#### NFR-3: Reliability
+- **NFR-3.1**: 99.9% uptime for web dashboard
+- **NFR-3.2**: Graceful degradation (if model fails, show generic warning)
+
+#### NFR-4: Security & Privacy
+- **NFR-4.1**: URLs processed locally (no data sent to external servers)
+- **NFR-4.2**: No logging of user browsing history
+- **NFR-4.3**: Model cannot be reverse-engineered to generate phishing URLs
+
+#### NFR-5: Usability
+- **NFR-5.1**: Extension setup in < 2 clicks
+- **NFR-5.2**: Explanations understandable to non-technical users
+- **NFR-5.3**: No configuration required (works out-of-the-box)
+
+#### NFR-6: Maintainability
+- **NFR-6.1**: Code modular (separate data, model, API, UI layers)
+- **NFR-6.2**: 80%+ code coverage with unit tests
+- **NFR-6.3**: Documentation for all functions
+
+#### NFR-7: Reproducibility (for Research)
+- **NFR-7.1**: Provide dataset download scripts
+- **NFR-7.2**: Publish pre-trained model weights
+- **NFR-7.3**: Share evaluation code on GitHub
+- **NFR-7.4**: Document hyperparameters and training procedure
+
+---
+
+## 5. Technical Architecture
+
+### 5.1 System Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        USER INTERFACES                       │
+├──────────────────┬──────────────────┬──────────────────────┤
+│ Browser Extension │  Web Dashboard   │   API Endpoint       │
+│  (JavaScript)     │  (React/Flask)   │  (REST/JSON)         │
+└────────┬─────────┴────────┬─────────┴──────────┬───────────┘
+         │                  │                     │
+         └──────────────────┴─────────────────────┘
+                            │
+                ┌───────────▼──────────┐
+                │   Backend Service    │
+                │  (Flask/FastAPI)     │
+                └───────────┬──────────┘
+                            │
+                ┌───────────▼──────────┐
+                │  Inference Engine    │
+                │  (PyTorch/ONNX)      │
+                └───────────┬──────────┘
+                            │
+         ┌──────────────────┼──────────────────┐
+         │                  │                  │
+    ┌────▼─────┐   ┌────────▼───────┐   ┌─────▼────────┐
+    │ DistilBERT│   │ SHAP Explainer │   │ Preprocessor │
+    │  Model    │   │                │   │ (Tokenizer)  │
+    └───────────┘   └────────────────┘   └──────────────┘
+         │
+    ┌────▼─────────────────────────────────────────┐
+    │       Data Layer                             │
+    ├──────────────────┬───────────────────────────┤
+    │ Training Dataset │ Model Checkpoints │ Config│
+    │ (60K URLs)       │ (.pt files)       │(.yaml)│
+    └──────────────────┴───────────────────────────┘
+```
+
+### 5.2 Technology Stack
+
+#### Frontend
+- **Browser Extension**: JavaScript (Manifest V3), HTML/CSS
+- **Web Dashboard**: React.js, Tailwind CSS, Chart.js (for visualizations)
+
+#### Backend
+- **API Framework**: Flask or FastAPI (Python)
+- **Model Serving**: PyTorch (development), ONNX Runtime (production)
+- **Explainability**: SHAP, Captum (PyTorch interpretability)
+
+#### Machine Learning
+- **Base Model**: DistilBERT (HuggingFace Transformers)
+- **Fine-tuning**: PyTorch, HuggingFace Trainer API
+- **Optimization**: Model quantization (int8), ONNX export
+
+#### Data Pipeline
+- **Collection**: BeautifulSoup, Requests (web scraping)
+- **Storage**: CSV files (small-scale), SQLite (if needed)
+- **Preprocessing**: Pandas, Scikit-learn
+
+#### Deployment
+- **Local**: Docker container
+- **Cloud** (optional): AWS Lambda (serverless), Heroku (web app)
+
+#### Development Tools
+- **Version Control**: Git, GitHub
+- **Notebooks**: Jupyter (experimentation)
+- **Testing**: PyTest (unit tests), Selenium (browser extension testing)
+- **CI/CD**: GitHub Actions (automated testing)
+
+---
+
+### 5.3 Data Flow
+
+#### Training Phase (Offline, One-Time)
+```
+PhishTank API → Download URLs → Label (phishing=1, legit=0)
+                                      ↓
+                              Preprocess URLs
+                      (lowercase, remove protocol)
+                                      ↓
+                           Character Tokenization
+                                      ↓
+                   DistilBERT Fine-Tuning (2-3 hours)
+                                      ↓
+                    Save Model Checkpoint (.pt file)
+                                      ↓
+                  Convert to ONNX (for production)
+```
+
+#### Inference Phase (Real-Time)
+```
+User visits URL → Browser Extension intercepts
+                                      ↓
+                       Send to Local Inference Engine
+                                      ↓
+                    Tokenize URL (character-level)
+                                      ↓
+                DistilBERT Forward Pass (80ms)
+                                      ↓
+                Output: [0.02, 0.98] → 98% Phishing
+                                      ↓
+               SHAP Explanation Generation (120ms)
+                                      ↓
+         Return JSON: {prediction: 0.98, explanation: {...}}
+                                      ↓
+           Display Warning Popup in Browser
+```
+
+---
+
+### 5.4 Model Architecture Details
+
+#### DistilBERT Configuration
+```yaml
+model:
+  base: distilbert-base-uncased
+  vocab_size: 30522
+  hidden_size: 768
+  num_layers: 6
+  num_attention_heads: 12
+  max_position_embeddings: 512
+  
+custom_layers:
+  dropout: 0.1
+  classifier:
+    - Linear(768 → 256)
+    - ReLU
+    - Dropout(0.2)
+    - Linear(256 → 2)  # [legitimate, phishing]
+    - Softmax
+
+training:
+  learning_rate: 2e-5
+  batch_size: 32
+  epochs: 3-5
+  optimizer: AdamW
+  loss: CrossEntropyLoss
+  
+optimization:
+  quantization: dynamic_int8
+  onnx_export: true
+  pruning: optional (if model too large)
+```
+
+#### Input Format
+```python
+# Example URL
+url = "http://paypa1-verify.tk/login"
+
+# Character-level tokenization
+tokens = ['h','t','t','p',':','/','/','p','a','y','p','a','1','-','v','e','r','i','f','y','.','t','k','/','l','o','g','i','n']
+
+# Encode with DistilBERT tokenizer
+input_ids = tokenizer.encode(url, max_length=512, truncation=True)
+# input_ids: [101, 1044, 1056, 1056, 1052, ..., 102]  (101=CLS, 102=SEP)
+```
+
+---
+
+## 6. Dataset Requirements
+
+### 6.1 Data Sources
+
+| Source | Type | Quantity | Access |
+|--------|------|----------|--------|
+| **PhishTank** | Phishing URLs | 30,000 | Free API (http://phishtank.com) |
+| **OpenPhish** | Phishing URLs | 10,000 | Free feed (openphish.com/feed.txt) |
+| **Alexa Top 1M** | Legitimate URLs | 30,000 | Cisco Umbrella (free) |
+| **Common Crawl** | Legitimate URLs | 10,000 | commoncrawl.org |
+| **Kaggle Datasets** | Mixed | 10,000 | kaggle.com/phishing |
+
+**Total Target**: 60,000 URLs (30K phishing + 30K legitimate)
+
+### 6.2 Data Split
+- **Training**: 70% (42,000 URLs)
+- **Validation**: 15% (9,000 URLs)
+- **Test**: 15% (9,000 URLs)
+
+**Stratification**: Maintain 50-50 phishing/legitimate ratio in all splits
+
+### 6.3 Data Labeling
+- **Phishing**: Verified by PhishTank community + OpenPhish
+- **Legitimate**: Alexa Top Sites + manual verification of random sample (100 URLs)
+
+### 6.4 Data Quality Checks
+- [ ] Remove duplicates (exact URL matches)
+- [ ] Remove dead URLs (HTTP 404, domain expired)
+- [ ] Ensure URL length < 512 characters (DistilBERT limit)
+- [ ] Balance dataset (equal phishing/legit samples)
+- [ ] Verify no data leakage (same domain in train and test)
+
+### 6.5 Data Preprocessing Pipeline
+```python
+def preprocess_url(url):
+    # 1. Lowercase
+    url = url.lower()
+    
+    # 2. Remove protocol (optional - experiment both ways)
+    url = url.replace('http://', '').replace('https://', '')
+    
+    # 3. Remove trailing slash
+    url = url.rstrip('/')
+    
+    # 4. Truncate to 512 chars (DistilBERT limit)
+    url = url[:512]
+    
+    return url
+```
+
+### 6.6 Adversarial Test Set (for robustness evaluation)
+Create additional 1,000 URLs with obfuscation:
+- Homograph attacks (200 URLs)
+- URL shorteners (200 URLs)
+- Subdomain tricks (200 URLs)
+- Punycode IDN (200 URLs)
+- Randomized case (200 URLs)
+
+---
+
+## 7. Evaluation Metrics
+
+### 7.1 Model Performance Metrics
+
+| Metric | Formula | Target | Rationale |
+|--------|---------|--------|-----------|
+| **Accuracy** | (TP+TN)/(TP+TN+FP+FN) | ≥ 96% | Overall correctness |
+| **Precision** | TP/(TP+FP) | ≥ 95% | Minimize false alarms (user trust) |
+| **Recall** | TP/(TP+FN) | ≥ 97% | Catch most phishing (security priority) |
+| **F1-Score** | 2×(Prec×Rec)/(Prec+Rec) | ≥ 96% | Balanced metric |
+| **AUC-ROC** | Area under ROC curve | ≥ 0.98 | Threshold-independent performance |
+
+**Confusion Matrix Target**:
+```
+                Predicted
+                Phish   Legit
+Actual  Phish   4,365    135   (Recall: 97%)
+        Legit    225   4,275   (Precision: 95%)
+```
+
+### 7.2 Efficiency Metrics
+
+| Metric | Target | Measurement Method |
+|--------|--------|-------------------|
+| **Inference Latency** | < 100ms | Average over 1000 URLs on i5 CPU |
+| **Memory Usage** | < 500 MB | Peak RAM during inference |
+| **Model Size** | < 100 MB | .pt or .onnx file size |
+| **Throughput** | > 10 URLs/sec | Batch processing speed |
+
+### 7.3 Explainability Metrics
+
+| Metric | Target | Measurement Method |
+|--------|--------|-------------------|
+| **Explanation Time** | < 200ms | SHAP value computation |
+| **User Comprehension** | ≥ 80% | User study: % who understand explanation |
+| **Explanation Accuracy** | ≥ 90% | % of cases where top SHAP feature is truly suspicious |
+
+### 7.4 Robustness Metrics
+
+Test on adversarial dataset (1,000 obfuscated URLs):
+
+| Attack Type | Accuracy Target |
+|-------------|-----------------|
+| Homograph attacks | ≥ 92% |
+| URL shorteners | ≥ 94% |
+| Subdomain tricks | ≥ 95% |
+| Overall adversarial | ≥ 93% |
+
+### 7.5 User Study Metrics
+
+Deploy extension with 20-30 participants for 1 week:
+
+| Metric | Target | Question |
+|--------|--------|----------|
+| **Trust Score** | ≥ 80% | "I trust the warning explanations" (1-5 scale) |
+| **Usefulness** | ≥ 85% | "This extension helps me avoid phishing" |
+| **False Positive Rate** | < 5% | Warnings on legitimate sites |
+| **User Override Rate** | < 10% | % of warnings user clicks "Visit Anyway" |
+
+---
+
+## 8. Project Timeline (12 Weeks)
+
+### Phase 1: Research & Data Preparation (Weeks 1-3)
+
+#### Week 1: Literature Review & Setup
+**Team Member 1 (TM1):**
+- [ ] Read 10 phishing detection papers (Google Scholar)
+- [ ] Read 5 transformer interpretability papers
+- [ ] Setup GitHub repository
+- [ ] Create project documentation structure
+
+**Team Member 2 (TM2):**
+- [ ] Setup development environment (Python, PyTorch, transformers)
+- [ ] Download PhishTank dataset (30K URLs)
+- [ ] Download Alexa Top 1M for legitimate URLs
+- [ ] Explore HuggingFace DistilBERT documentation
+
+**Team Member 3 (TM3 - if available):**
+- [ ] Research browser extension architecture
+- [ ] Study SHAP library documentation
+- [ ] Create project management board (Trello/Notion)
+
+**Deliverables**: 
+- Literature review summary (2-3 pages)
+- 60K URLs collected (30K phish + 30K legit)
+- Environment setup complete
+
+---
+
+#### Week 2: Data Preprocessing & EDA
+**TM1:**
+- [ ] Clean dataset (remove duplicates, dead URLs)
+- [ ] Exploratory data analysis (URL length distribution, common patterns)
+- [ ] Create train/val/test splits (70/15/15)
+- [ ] Visualize dataset statistics
+
+**TM2:**
+- [ ] Implement preprocessing pipeline (lowercase, tokenization)
+- [ ] Create data loaders (PyTorch Dataset/DataLoader)
+- [ ] Verify no data leakage across splits
+- [ ] Save preprocessed data
+
+**TM3:**
+- [ ] Manual analysis of 100 phishing URLs (identify patterns)
+- [ ] Document common phishing tactics (for paper background section)
+- [ ] Create baseline feature engineering (URL length, special chars, etc.)
+
+**Deliverables**:
+- Cleaned dataset (60K URLs)
+- Preprocessing code (reusable pipeline)
+- EDA report with visualizations
+
+---
+
+#### Week 3: Baseline Model
+**TM1:**
+- [ ] Implement Random Forest baseline (URL features)
+- [ ] Implement XGBoost baseline
+- [ ] Evaluate baselines on test set
+- [ ] Document results (accuracy, precision, recall)
+
+**TM2:**
+- [ ] Setup DistilBERT from HuggingFace
+- [ ] Implement training loop (PyTorch)
+- [ ] Implement evaluation function
+- [ ] Test on small subset (1000 URLs)
+
+**TM3:**
+- [ ] Research commercial tools (Google Safe Browsing, VirusTotal)
+- [ ] Create comparison framework
+- [ ] Setup experiment tracking (Weights & Biases or TensorBoard)
+
+**Deliverables**:
+- Baseline results: RF (92%), XGBoost (93%)
+- DistilBERT training code ready
+- Experiment tracking setup
+
+---
+
+### Phase 2: Model Development (Weeks 4-8)
+
+#### Week 4: DistilBERT Fine-Tuning
+**TM1 + TM2 (pair programming):**
+- [ ] Fine-tune DistilBERT on full training set
+- [ ] Hyperparameter tuning (learning rate, batch size, epochs)
+- [ ] Monitor training (loss curves, validation accuracy)
+- [ ] Save best model checkpoint
+
+**TM3:**
+- [ ] Implement inference pipeline
+- [ ] Test model on validation set
+- [ ] Measure inference latency
+
+**Deliverables**:
+- Fine-tuned DistilBERT model (96%+ accuracy target)
+- Training logs and visualizations
+
+---
+
+#### Week 5: Character-Level Tokenization Experiment
+**TM1:**
+- [ ] Implement custom character-level tokenizer
+- [ ] Compare word-level vs character-level performance
+- [ ] Document findings (for novelty in paper)
+
+**TM2:**
+- [ ] Optimize model architecture (try different classifier heads)
+- [ ] Implement early stopping
+- [ ] Cross-validation on training set
+
+**TM3:**
+- [ ] Create error analysis notebook
+- [ ] Identify false positives and false negatives
+- [ ] Suggest model improvements
+
+**Deliverables**:
+- Character-level vs word-level comparison results
+- Error analysis report
+
+---
+
+#### Week 6: Explainability Integration
+**TM1:**
+- [ ] Integrate SHAP library
+- [ ] Implement SHAP value computation for URLs
+- [ ] Optimize for speed (< 200ms)
+
+**TM2:**
+- [ ] Implement attention weight visualization
+- [ ] Create heatmap generation function
+- [ ] Test on sample URLs
+
+**TM3:**
+- [ ] Design explanation UI (mockups)
+- [ ] Write plain-English explanation templates
+- [ ] Map SHAP values to natural language
+
+**Deliverables**:
+- SHAP integration complete
+- Explanation examples for 20 URLs
+
+---
+
+#### Week 7: Model Optimization
+**TM1:**
+- [ ] Quantize model (int8 dynamic quantization)
+- [ ] Export to ONNX format
+- [ ] Benchmark ONNX vs PyTorch speed
+
+**TM2:**
+- [ ] Profile model (identify bottlenecks)
+- [ ] Optimize preprocessing pipeline
+- [ ] Batch inference implementation
+
+**TM3:**
+- [ ] Create adversarial test set (1000 obfuscated URLs)
+- [ ] Test model robustness
+- [ ] Document evasion techniques
+
+**Deliverables**:
+- Optimized model (< 100ms inference, < 100MB size)
+- Adversarial test results
+
+---
+
+#### Week 8: Comprehensive Evaluation
+**All Team Members:**
+- [ ] Final evaluation on test set (9000 URLs)
+- [ ] Benchmark against baselines and commercial tools
+- [ ] Create comparison tables and charts
+- [ ] Statistical significance testing (t-test, McNemar's test)
+- [ ] Ablation studies (remove explainability, use word-level tokens, etc.)
+
+**Deliverables**:
+- Complete evaluation report (ready for paper Results section)
+- Comparison with 3-4 baseline methods
+
+---
+
+### Phase 3: Product Development (Weeks 9-10)
+
+#### Week 9: Browser Extension Development
+**TM1:**
+- [ ] Setup Chrome Extension manifest (Manifest V3)
+- [ ] Implement URL interception logic
+- [ ] Load ONNX model in extension
+- [ ] Test inference in browser environment
+
+**TM2:**
+- [ ] Design warning popup UI (HTML/CSS)
+- [ ] Implement whitelist feature
+- [ ] Add user override option
+- [ ] Test on real phishing URLs
+
+**TM3:**
+- [ ] Create web dashboard (React frontend)
+- [ ] Implement batch URL upload
+- [ ] Connect to Flask backend API
+- [ ] Add export functionality (CSV/PDF)
+
+**Deliverables**:
+- Working browser extension (Chrome)
+- Web dashboard prototype
+
+---
+
+#### Week 10: Backend API & Deployment
+**TM1:**
+- [ ] Build Flask/FastAPI backend
+- [ ] Create REST endpoints (/predict, /explain, /batch)
+- [ ] Add input validation
+- [ ] Write API documentation (Swagger)
+
+**TM2:**
+- [ ] Dockerize application
+- [ ] Write deployment instructions
+- [ ] Setup local testing environment
+- [ ] (Optional) Deploy to Heroku/AWS
+
+**TM3:**
+- [ ] End-to-end testing (extension + backend + dashboard)
+- [ ] Fix bugs and edge cases
+- [ ] Performance testing (load test with 1000 URLs)
+
+**Deliverables**:
+- Complete system (extension + dashboard + API)
+- Docker container
+
+---
+
+### Phase 4: Research & Publication (Weeks 11-12)
+
+#### Week 11: User Study & Final Testing
+**TM1:**
+- [ ] Recruit 20-30 participants (classmates, friends)
+- [ ] Deploy extension to participants
+- [ ] Collect feedback (Google Form survey)
+- [ ] Analyze user study results
+
+**TM2:**
+- [ ] Create demo video (5 minutes)
+- [ ] Prepare presentation slides (for final year project demo)
+- [ ] Write README for GitHub
+- [ ] Prepare code for open-source release
+
+**TM3:**
+- [ ] Run final tests on all components
+- [ ] Document any limitations or known issues
+- [ ] Create user manual for extension
+
+**Deliverables**:
+- User study results (trust scores, usefulness ratings)
+- Demo video and presentation
+
+---
+
+#### Week 12: Paper Writing & Submission
+**All Team Members (divide sections):**
+
+**TM1 - Writes:**
+- [ ] Abstract
+- [ ] Introduction
+- [ ] Related Work (literature review)
+
+**TM2 - Writes:**
+- [ ] Methodology (architecture, dataset, training)
+- [ ] Results (tables, charts, analysis)
+
+**TM3 - Writes:**
+- [ ] Experiments (ablation studies, user study)
+- [ ] Discussion & Future Work
+- [ ] Conclusion
+
+**Collective:**
+- [ ] Proofread entire paper (3-4 rounds)
+- [ ] Format according to IEEE template
+- [ ] Prepare supplementary materials (code, dataset links)
+- [ ] Submit to IEEE conference (ICMLA, TrustCom, or ICISSP)
+
+**Deliverables**:
+- Complete IEEE paper (6-8 pages)
+- Submission confirmation
+
+---
+
+## 9. Risk Management
+
+### 9.1 Technical Risks
+
+| Risk | Probability | Impact | Mitigation Strategy |
+|------|------------|--------|---------------------|
+| **Model accuracy < 96%** | Medium | High | - Use larger dataset (100K URLs) <br> - Try different architectures (RoBERTa, ELECTRA) <br> - Ensemble methods |
+| **Inference too slow (> 100ms)** | Low | Medium | - Model quantization <br> - ONNX optimization <br> - Reduce max URL length <br> - Use DistilBERT (already fast) |
+| **Browser extension compatibility issues** | Medium | Medium | - Test on Chrome, Firefox, Edge <br> - Use polyfills for older browsers <br> - Fallback to web dashboard |
+| **Dataset collection fails** | Low | High | - Have backup sources (Kaggle, academic datasets) <br> - Start early (Week 1) <br> - Contact PhishTank support if API issues |
+| **SHAP explanations confusing** | Medium | Medium | - User study to refine explanations <br> - Simplify language <br> - Add visual examples |
+
+### 9.2 Project Management Risks
+
+| Risk | Probability | Impact | Mitigation Strategy |
+|------|------------|--------|---------------------|
+| **Team member drops out** | Low | High | - Clear task division from Day 1 <br> - Cross-training (everyone knows all components) <br> - Documentation for continuity |
+| **Scope creep (adding too many features)** | High | Medium | - Stick to PRD (this document!) <br> - Prioritize must-have over nice-to-have <br> - Re-evaluate scope at Week 6 |
+| **Paper rejection** | Medium | Medium | - Submit to 2 conferences <br> - Get feedback from advisor before submission <br> - Publish on arXiv as preprint |
+| **Timeline delays** | Medium | High | - 2-week buffer built into 12-week plan <br> - Weekly progress reviews <br> - Agile sprints (adjust scope if needed) |
+| **Compute resource shortage** | Low | Low | - Use Google Colab for training <br> - Optimize for CPU (already planned) <br> - Kaggle Notebooks (free GPU) |
+
+### 9.3 Research Risks
+
+| Risk | Probability | Impact | Mitigation Strategy |
+|------|------------|--------|---------------------|
+| **Novelty questioned by reviewers** | Medium | High | - Clearly articulate novelty: character-level + explainability + deployment <br> - Comprehensive related work section <br> - Strong empirical results |
+| **Reproducibility concerns** | Low | Medium | - Open-source all code on GitHub <br> - Provide dataset links and preprocessing scripts <br> - Document hyperparameters |
+| **Ethical concerns (privacy)** | Low | Medium | - Emphasize local processing (no data sent to servers) <br> - Discuss privacy in paper ethics section <br> - Comply with browser extension privacy policies |
+
+---
+
+## 10. Success Criteria
+
+### 10.1 Technical Success
+- ✅ Model achieves ≥ 96% accuracy on test set
+- ✅ Inference speed < 100ms per URL
+- ✅ Browser extension works on Chrome/Firefox
+- ✅ Explainability module generates interpretable outputs
+
+### 10.2 Research Success
+- ✅ Paper accepted at IEEE conference (or arXiv publication as backup)
+- ✅ Results outperform 3+ baseline methods
+- ✅ Novel contribution clearly demonstrated (character-level + explainability)
+- ✅ Code and model open-sourced on GitHub
+
+### 10.3 Academic Success
+- ✅ Final year project grade: A or A+
+- ✅ Positive feedback from project guide/advisor
+- ✅ Successful project demo/presentation
+
+### 10.4 User Impact Success
+- ✅ 20+ people use extension in user study
+- ✅ User trust score ≥ 80%
+- ✅ < 5% false positive rate in real-world testing
+- ✅ Positive user feedback (testimonials)
+
+### 10.5 Learning Success (Team)
+- ✅ All members proficient in transformers and deep learning
+- ✅ Hands-on experience with research paper writing
+- ✅ Practical deployment skills (browser extension, Docker, API)
+- ✅ Collaborative coding and project management experience
+
+---
+
+## 11. Deliverables Checklist
+
+### 11.1 Code Deliverables
+- [ ] **GitHub Repository** (public, MIT license)
+  - [ ] Data collection scripts
+  - [ ] Preprocessing pipeline
+  - [ ] Training code (PyTorch)
+  - [ ] Inference engine
+  - [ ] SHAP explainability module
+  - [ ] Browser extension (Chrome/Firefox)
+  - [ ] Web dashboard (React + Flask)
+  - [ ] API (REST endpoints)
+  - [ ] Docker configuration
+  - [ ] Unit tests (pytest)
+  - [ ] README with setup instructions
+
+### 11.2 Research Deliverables
+- [ ] **IEEE Conference Paper** (6-8 pages)
+  - [ ] Abstract
+  - [ ] Introduction
+  - [ ] Related Work
+  - [ ] Methodology
+  - [ ] Experiments & Results
+  - [ ] Discussion
+  - [ ] Conclusion
+  - [ ] References (20-30 papers)
+  
+- [ ] **Supplementary Materials**
+  - [ ] Dataset download links
+  - [ ] Pre-trained model weights (HuggingFace Hub or Google Drive)
+  - [ ] Evaluation scripts
+  - [ ] Ablation study results
+
+- [ ] **arXiv Preprint** (if IEEE submission pending)
+
+### 11.3 Product Deliverables
+- [ ] **Browser Extension** (installable .zip)
+  - [ ] Chrome Web Store submission-ready
+  - [ ] User manual (PDF)
+  - [ ] Privacy policy document
+
+- [ ] **Web Dashboard** (deployed)
+  - [ ] Live demo URL (Heroku/AWS)
+  - [ ] User guide
+
+- [ ] **API Documentation** (Swagger UI)
+
+### 11.4 Presentation Deliverables
+- [ ] **Project Demo Video** (5-10 minutes)
+  - [ ] Problem statement
+  - [ ] Solution overview
+  - [ ] Live demonstration
+  - [ ] Results highlights
+  - [ ] Upload to YouTube
+
+- [ ] **PowerPoint Presentation** (20-30 slides)
+  - [ ] For final year project defense
+  - [ ] For IEEE conference (if accepted)
+
+- [ ] **Poster** (A1 size)
+  - [ ] For project exhibition
+
+### 11.5 Documentation Deliverables
+- [ ] **Technical Report** (15-20 pages)
+  - [ ] For final year project submission
+  - [ ] Detailed architecture
+  - [ ] Complete results
+  - [ ] User manual
+
+- [ ] **User Study Report** (5 pages)
+  - [ ] Participant demographics
+  - [ ] Survey results
+  - [ ] Analysis and insights
+
+---
+
+## 12. Team Responsibilities
+
+### Role Assignment (for 2-3 member team)
+
+#### Team Member 1: ML Engineer & Data Scientist
+**Primary Responsibilities:**
+- Dataset collection and preprocessing
+- Model training and optimization
+- Evaluation and benchmarking
+- Research paper (Methodology, Results sections)
+
+**Skills Needed:**
+- Python, PyTorch, HuggingFace
+- Data analysis (Pandas, Matplotlib)
+- Machine learning fundamentals
+
+**Time Commitment**: 15-20 hours/week
+
+---
+
+#### Team Member 2: Backend & Deployment Engineer
+**Primary Responsibilities:**
+- Flask/FastAPI backend development
+- ONNX model optimization
+- Docker containerization
+- API design and testing
+- Research paper (Experiments section)
+
+**Skills Needed:**
+- Python (Flask/FastAPI)
+- REST APIs
+- Docker, deployment basics
+- ONNX, model optimization
+
+**Time Commitment**: 15-20 hours/week
+
+---
+
+#### Team Member 3: Frontend & UX Developer (if 3-person team)
+**Primary Responsibilities:**
+- Browser extension development
+- Web dashboard (React)
+- SHAP visualization UI
+- User study design and execution
+- Research paper (Introduction, Related Work sections)
+
+**Skills Needed:**
+- JavaScript (Chrome Extension API)
+- React.js, HTML/CSS
+- UI/UX design basics
+- User research
+
+**Time Commitment**: 15-20 hours/week
+
+---
+
+### Shared Responsibilities (all members)
+- Weekly team meetings (2 hours)
+- Code reviews (review each other's pull requests)
+- Paper writing and proofreading
+- Demo preparation
+- User study participation
+
+---
+
+## 13. Budget & Resources
+
+### 13.1 Computational Resources (Free Tier)
+- **Google Colab**: Free GPU for model training (15 hours/week)
+- **Kaggle Notebooks**: Free GPU (30 hours/week)
+- **Local Machines**: CPU inference (own laptops)
+
+**Cost**: $0
+
+### 13.2 Cloud Hosting (Optional)
+- **Heroku Free Tier**: Web dashboard hosting
+- **GitHub Pages**: Static site hosting (documentation)
+- **HuggingFace Model Hub**: Free model hosting
+
+**Cost**: $0 (free tiers) or $5-10/month if upgraded
+
+### 13.3 API Access
+- **PhishTank API**: Free
+- **OpenPhish Feed**: Free
+- **Google Safe Browsing API**: Free tier (10,000 queries/day)
+
+**Cost**: $0
+
+### 13.4 Software Licenses
+- **Python, PyTorch, HuggingFace**: Open-source (free)
+- **VS Code, Jupyter**: Open-source (free)
+- **GitHub**: Free for public repos
+
+**Cost**: $0
+
+### 13.5 User Study Incentives (Optional)
+- **Amazon Gift Cards**: $5 per participant × 20 participants
+
+**Cost**: $100 (optional, can use volunteers)
+
+### 13.6 Conference Submission Fee
+- **IEEE Conference Registration**: $300-500 (student rate)
+- **arXiv Submission**: Free
+
+**Cost**: $0 (if paper accepted later) or $300-500
+
+**Total Estimated Budget**: $0 - $600 (mostly optional expenses)
+
+---
+
+## 14. Evaluation & Review Process
+
+### 14.1 Weekly Progress Reviews
+**Format**: 1-hour team meeting every Friday
+
+**Agenda**:
+1. What did each member complete this week?
+2. What blockers/challenges were faced?
+3. What are the goals for next week?
+4. Review GitHub commits and pull requests
+5. Update project board (Trello/Notion)
+
+**Documentation**: Meeting notes in shared Google Doc
+
+---
+
+### 14.2 Milestone Reviews (Every 3 weeks)
+**Milestones**:
+- **Week 3**: Dataset ready + baseline model
+- **Week 6**: DistilBERT fine-tuned + explainability working
+- **Week 9**: Browser extension + web dashboard complete
+- **Week 12**: Paper submitted + final presentation ready
+
+**Review Process**:
+- Demo current progress to advisor/mentor
+- Get feedback on technical approach
+- Adjust timeline if needed
+
+---
+
+### 14.3 Code Review Process
+**Rules**:
+- No direct commits to `main` branch
+- All code via pull requests (PRs)
+- At least 1 team member reviews each PR
+- Write descriptive commit messages
+- Add comments to complex code
+
+**Example PR Template**:
+```markdown
+## Description
+[What does this PR do?]
+
+## Testing
+[How was it tested?]
+
+## Screenshots (if UI change)
+[Attach images]
+
+## Checklist
+- [ ] Code follows style guide
+- [ ] Tests added/updated
+- [ ] Documentation updated
+```
+
+---
+
+### 14.4 Paper Review Process
+**Drafts**:
+- **First draft**: Week 11 (rough, all sections complete)
+- **Second draft**: Week 12 (polished, figures added)
+- **Final draft**: Week 12 (formatted in IEEE template, proofread)
+
+**Review Rounds**:
+1. **Internal review**: All team members read and comment
+2. **Advisor review**: Get feedback from project guide
+3. **Peer review**: Share with 2-3 classmates for feedback
+4. **Final proofread**: Check grammar, citations, formatting
+
+---
+
+## 15. Communication Plan
+
+### 15.1 Communication Channels
+- **Primary**: WhatsApp group (daily updates, quick questions)
+- **Code**: GitHub (issues, pull requests, discussions)
+- **Documents**: Google Drive (shared folder for reports, presentations)
+- **Meetings**: Google Meet or Zoom (weekly sync)
+
+### 15.2 Response Time Expectations
+- **Urgent issues**: Respond within 4 hours
+- **Code reviews**: Complete within 24 hours
+- **Questions**: Respond within 12 hours
+- **Meetings**: Confirm attendance 24 hours before
+
+### 15.3 Conflict Resolution
+If disagreements arise:
+1. Discuss openly in team meeting
+2. Use data/evidence to support arguments
+3. If unresolved, consult project advisor
+4. Document decision and rationale
+
+---
+
+## 16. Quality Assurance
+
+### 16.1 Code Quality Standards
+- **PEP 8**: Python style guide (use `black` formatter)
+- **Type hints**: Add type annotations to functions
+- **Docstrings**: Document all functions and classes
+- **Unit tests**: 80%+ code coverage target
+- **Linting**: Use `pylint` or `flake8` to catch errors
+
+**Example**:
+```python
+def predict_url(url: str) -> dict:
+    """
+    Predict if a URL is phishing or legitimate.
+    
+    Args:
+        url (str): The URL to analyze (max 512 chars)
+    
+    Returns:
+        dict: {
+            'prediction': float,  # 0-1 probability of phishing
+            'label': str,         # 'phishing' or 'legitimate'
+            'explanation': dict   # SHAP values and top features
+        }
+    
+    Raises:
+        ValueError: If URL is empty or exceeds 512 characters
+    """
+    # Implementation here
+```
+
+### 16.2 Testing Strategy
+
+#### Unit Tests (pytest)
+```python
+# test_model.py
+def test_model_output_shape():
+    url = "http://example.com"
+    prediction = model.predict(url)
+    assert 0 <= prediction <= 1  # Probability between 0 and 1
+
+def test_preprocessing():
+    url = "HTTP://Example.COM/"
+    processed = preprocess_url(url)
+    assert processed == "example.com"  # Lowercase, no protocol/trailing slash
+```
+
+#### Integration Tests
+- Test entire pipeline (URL → preprocessing → model → explanation → UI)
+- Test API endpoints (POST to /predict, verify JSON response)
+
+#### User Acceptance Tests
+- Manual testing by team members
+- Beta testing with 5-10 users before final user study
+
+### 16.3 Documentation Standards
+- **README.md**: Clear setup instructions (assume reader is new to project)
+- **API documentation**: Swagger/OpenAPI spec
+- **Code comments**: Explain "why", not "what" (code shows what it does)
+- **Architecture diagrams**: Use draw.io or Mermaid
+
+---
+
+## 17. Backup & Version Control
+
+### 17.1 GitHub Workflow
+**Branching Strategy**:
+- `main`: Production-ready code (protected, no direct commits)
+- `dev`: Development branch (integration)
+- `feature/`: Individual features (e.g., `feature/shap-integration`)
+- `bugfix/`: Bug fixes
+
+**Workflow**:
+1. Create feature branch from `dev`
+2. Develop and commit changes
+3. Push to GitHub
+4. Create pull request to `dev`
+5. Review and merge
+6. Periodically merge `dev` → `main`
+
+### 17.2 Data Backup
+- **Datasets**: Store on Google Drive (shared with team)
+- **Model checkpoints**: Save to Google Drive + HuggingFace Hub
+- **Code**: GitHub (automatically backed up)
+- **Documents**: Google Drive with version history
+
+**Backup Schedule**: After every major milestone
+
+### 17.3 Disaster Recovery
+**What if laptop crashes?**
+- All code on GitHub ✓
+- Datasets on Google Drive ✓
+- Can continue work on any computer
+
+**What if GitHub account compromised?**
+- Export repository to external drive monthly
+- Multiple team members have access (2-3 accounts)
+
+---
+
+## 18. Ethical Considerations
+
+### 18.1 Privacy
+- **Data Collection**: Publicly available phishing URLs (PhishTank, OpenPhish)
+- **User Data**: Browser extension processes URLs locally (no server transmission)
+- **Logging**: Do NOT log user browsing history
+- **Transparency**: Privacy policy clearly states data handling
+
+### 18.2 Responsible Disclosure
+- **Do NOT**: Publish list of active phishing URLs (helps attackers)
+- **Do**: Share aggregated patterns and detection methods
+- **Do**: Report discovered phishing sites to PhishTank
+
+### 18.3 Bias & Fairness
+- **Potential bias**: Model may favor English URLs (if dataset is English-heavy)
+- **Mitigation**: Include international URLs in test set
+- **Evaluation**: Measure performance across different TLDs (.com, .in, .cn, etc.)
+
+### 18.4 Dual-Use Concerns
+- **Risk**: Attackers could use model to generate evasive phishing URLs
+- **Mitigation**: 
+  - Do NOT publish detailed adversarial attack methods
+  - Focus paper on defense, not offense
+  - Emphasize detection improvements
+
+### 18.5 Informed Consent (User Study)
+- Participants sign consent form (or digital agreement)
+- Explain: "We're testing a phishing detector, your browsing data is NOT collected"
+- Allow participants to withdraw at any time
+
+---
+
+## 19. Future Enhancements (Post-Submission)
+
+### 19.1 Short-term (3-6 months)
+- [ ] Add support for Firefox extension
+- [ ] Deploy web dashboard to cloud (AWS/Heroku)
+- [ ] Create mobile app (React Native)
+- [ ] Integrate with email clients (Gmail plugin)
+
+### 19.2 Medium-term (6-12 months)
+- [ ] Multi-language support (non-English URLs)
+- [ ] Real-time threat intelligence feed
+- [ ] User feedback loop (report false positives)
+- [ ] Enterprise version (API for businesses)
+
+### 19.3 Long-term (1-2 years)
+- [ ] Patent filing (if novel enough)
+- [ ] Startup/commercialization exploration
+- [ ] Collaborate with browser vendors (Google, Mozilla)
+- [ ] Publish in top-tier security conference (USENIX Security, CCS)
+
+---
+
+## 20. Conclusion
+
+This PRD serves as the **blueprint** for your 3-month final year project. It balances:
+- ✅ **Academic rigor**: IEEE-publishable research
+- ✅ **Technical depth**: Transformer-based ML + explainability
+- ✅ **Practical impact**: Real product (browser extension)
+- ✅ **Feasibility**: CPU-friendly, doable in 12 weeks
+
+### Key Success Factors
+1. **Start early**: Week 1 data collection is critical
+2. **Iterate fast**: Weekly sprints, not waterfall
+3. **Focus on novelty**: Character-level + explainability + deployment
+4. **Document everything**: For paper and reproducibility
+5. **Communicate often**: Weekly team meetings
+
+### Final Checklist
+Before starting Week 1, ensure:
+- [ ] All team members read this PRD
+- [ ] Roles assigned clearly
+- [ ] GitHub repository created
+- [ ] Development environment setup
+- [ ] Project advisor/guide informed
+- [ ] Timeline printed and pinned on wall 😊
+
+**Let's build something impactful!** 🚀
+
+---
+
+## Appendix A: Key References
+
+### A.1 Phishing Detection Papers
+1. Jain, A. & Gupta, B. (2022). "Phishing Detection: Analysis of Visual Similarity Based Approaches". IEEE TDSC.
+2. Chiew, K. et al. (2019). "A Survey of Phishing Attacks: Their Types, Vectors and Technical Approaches". Expert Systems with Applications.
+3. Rao, R. & Pais, A. (2019). "Detection of Phishing Websites Using an Efficient Feature-Based Machine Learning Framework". Neural Computing and Applications.
+
+### A.2 Transformer & Explainability Papers
+4. Devlin, J. et al. (2019). "BERT: Pre-training of Deep Bidirectional Transformers". NAACL.
+5. Sanh, V. et al. (2019). "DistilBERT, a distilled version of BERT". NeurIPS Workshop.
+6. Lundberg, S. & Lee, S. (2017). "A Unified Approach to Interpreting Model Predictions". NeurIPS.
+
+### A.3 Useful Links
+- PhishTank: http://phishtank.com
+- HuggingFace: https://huggingface.co/distilbert-base-uncased
+- SHAP Library: https://github.com/slundberg/shap
+- IEEE Template: https://www.ieee.org/conferences/publishing/templates.html
+
+---
+
+## Appendix B: Contact Information
+
+**Project Team**:
+- Team Member 1: [name]@college.edu
+- Team Member 2: [name]@college.edu  
+- Team Member 3: [name]@college.edu
+
+**Project Advisor**: [Professor Name] ([email]@college.edu)
+
+**Project Repository**: https://github.com/[your-username]/phishguard-ai
+
+**Documentation**: [Google Drive link]
+
+---
+
+**Document Status**: Draft v1.0  
+**Last Updated**: February 2026  
+**Next Review**: End of Week 3 (adjust timeline if needed)
+
+---
+
+*This PRD is a living document. Update it as the project evolves!*

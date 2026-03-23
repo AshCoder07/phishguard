@@ -1,0 +1,64 @@
+# PhishGuard Configuration File
+
+# Project Settings
+PROJECT_NAME: "PhishGuard AI"
+VERSION: "1.0.0"
+RANDOM_SEED: 42
+
+# Data Settings
+DATA:
+  RAW_DIR: "data/raw"
+  PROCESSED_DIR: "data/processed"
+  MAX_URL_LENGTH: 512
+  TRAIN_SIZE: 0.7
+  VAL_SIZE: 0.15
+  TEST_SIZE: 0.15
+
+# Model Settings
+MODEL:
+  NAME: "distilbert-base-uncased"
+  NUM_LABELS: 2
+  MAX_LENGTH: 256  
+  HIDDEN_DROPOUT_PROB: 0.1
+  ATTENTION_DROPOUT_PROB: 0.1
+  CLASSIFIER_DROPOUT: 0.2
+  
+# Training Settings
+TRAINING:
+  BATCH_SIZE: 8  # Further reduced for 4GB GPU
+  LEARNING_RATE: 2.0e-5
+  NUM_EPOCHS: 3  # Reduced from 5 to save time
+  WARMUP_STEPS: 200
+  WEIGHT_DECAY: 0.01
+  MAX_GRAD_NORM: 1.0
+  LOGGING_STEPS: 100
+  EVAL_STEPS: 500
+  SAVE_STEPS: 1000
+  SAVE_TOTAL_LIMIT: 3
+  GRADIENT_ACCUMULATION_STEPS: 4  # Effective batch size = 8 * 4 = 32
+  FP16: true  # Mixed precision training
+
+# Evaluation Settings
+EVALUATION:
+  BATCH_SIZE: 64
+  METRICS: ["accuracy", "precision", "recall", "f1", "auc"]
+
+# Explainability Settings
+EXPLAINABILITY:
+  SHAP_SAMPLES: 100
+  MAX_DISPLAY: 5
+  
+# Paths
+PATHS:
+  MODELS_DIR: "models"
+  RESULTS_DIR: "results"
+  FIGURES_DIR: "results/figures"
+  CHECKPOINTS_DIR: "models/checkpoints"
+
+# Performance Targets
+TARGETS:
+  ACCURACY: 0.96
+  PRECISION: 0.95
+  RECALL: 0.97
+  F1_SCORE: 0.96
+  INFERENCE_TIME_MS: 100

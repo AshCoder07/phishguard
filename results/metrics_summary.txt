@@ -1,0 +1,53 @@
+================================================================================
+PhishGuard - Results Summary
+Generated: 2026-02-28 09:11:45
+================================================================================
+
+
+DistilBERT
+----------------------------------------
+Accuracy:  99.25%
+Precision: 100.00%
+Recall:    98.50%
+F1-Score:  99.25%
+FP Rate:   0.00%
+FN Rate:   1.50%
+
+Confusion Matrix:
+  TN: 4472  FP:    0
+  FN:   67  TP: 4404
+
+Avg Latency: 22.61ms
+
+Gradient Boosting
+----------------------------------------
+Accuracy:  98.22%
+Precision: 98.80%
+Recall:    97.63%
+F1-Score:  98.21%
+FP Rate:   1.19%
+FN Rate:   2.37%
+
+Confusion Matrix:
+  TN: 4419  FP:   53
+  FN:  106  TP: 4365
+
+Avg Latency: 0.19ms
+
+Hybrid Voting
+----------------------------------------
+Accuracy:  98.32%
+Precision: 100.00%
+Recall:    96.65%
+F1-Score:  98.29%
+FP Rate:   0.00%
+FN Rate:   3.35%
+
+Confusion Matrix:
+  TN: 4472  FP:    0
+  FN:  150  TP: 4321
+
+================================================================================
+Total URLs Evaluated: 8943
+Device: CUDA
+================================================================================
